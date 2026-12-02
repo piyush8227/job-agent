@@ -40,7 +40,7 @@ Tailoring a resume for every job is slow, and AI tools that do it tend to *inven
   </tr>
   <tr>
     <td><img src="docs/screenshots/outreach.png" alt="Outreach drafts"><br><sub><b>Outreach</b>: ranked contacts with drafts under LinkedIn's 200-character limit</sub></td>
-    <td align="center"><img src="docs/screenshots/mobile.png" alt="Mobile layout" width="190"> <img src="docs/screenshots/dark_mode.png" alt="Dark mode" width="250"><br><sub><b>Responsive</b>, with light and dark themes</sub></td>
+    <td align="center"><img src="docs/screenshots/mobile.png" alt="Mobile layout" width="190"> <img src="docs/screenshots/light_mode.png" alt="Light mode" width="330"><br><sub><b>Responsive</b>, dark-first with a light theme</sub></td>
   </tr>
 </table>
 

@@ -836,3 +836,62 @@ details > summary.ed-lbl { cursor: pointer; }
   .ed-entry { padding: 8px; }
   .ed-tips { display: none; }
 }
+
+/* ============ Signal theme (dark-first; overrides the tokens and accents above) ============ */
+:root {
+  --font: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  --font-display: "Inter", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --mono: "JetBrains Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+  --bg-grad: radial-gradient(1100px 560px at 100% -10%, rgba(132, 204, 22, .10), transparent 60%),
+             radial-gradient(900px 500px at -10% 110%, rgba(3, 105, 161, .06), transparent 60%);
+  --brand: #4d7c0f; --brand-2: #65a30d; --brand-soft: #eef6dd; --brand-ink: #365314; --on-brand: #ffffff;
+  --info: #0369a1; --info-soft: #e3f1fb; --info-ink: #075985;
+  --r-lg: 18px;
+}
+:root[data-theme="dark"] {
+  --bg: #090B0F;
+  --bg-grad: radial-gradient(1000px 520px at 100% -12%, rgba(198, 243, 109, .09), transparent 60%),
+             radial-gradient(800px 480px at -10% 110%, rgba(125, 196, 255, .05), transparent 60%);
+  --surface: #10131A; --surface-2: #141822; --surface-3: #1A1F2B;
+  --ink: #EDEFF4; --ink-2: #C9D0DD; --muted: #8C95A8;
+  --line: #1F2433; --line-strong: #2A3142;
+  --brand: #C6F36D; --brand-2: #A9E34B; --brand-soft: #18210F; --brand-ink: #DDF7A6; --on-brand: #090B0F;
+  --ok: #C6F36D; --ok-soft: #18210F; --ok-ink: #DDF7A6;
+  --info: #7DC4FF; --info-soft: #0F1A26; --info-ink: #BFE1FF;
+  --warn: #FFC46B; --warn-soft: #241D10; --warn-ink: #FFD596;
+  --bad: #FF8F70; --bad-soft: #241411; --bad-ink: #FFB39F;
+  --idle: #5D6578; --idle-soft: #161A23;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .4);
+  --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 28px -10px rgba(0, 0, 0, .6);
+  --shadow-lg: 0 28px 70px -16px rgba(0, 0, 0, .75);
+}
+::selection { background: color-mix(in srgb, var(--brand) 35%, transparent); }
+
+/* type: serif display headlines, Inter UI, mono numbers */
+h1 { font-family: var(--font-serif); font-weight: 400; font-size: clamp(2rem, 1.3rem + 2.2vw, 3rem); line-height: 1.04; letter-spacing: -.015em; }
+h1 em { font-style: italic; color: var(--brand); }
+h2, h3, h4 { font-family: var(--font); }
+.eyebrow { letter-spacing: .12em; }
+.brand { font-family: var(--font); font-weight: 700; letter-spacing: -.01em; }
+.stat .v, .ring .lbl b, .score-ring b { font-family: var(--mono); font-weight: 600; letter-spacing: -.03em; }
+
+/* word-by-word headline reveal */
+@keyframes word-in { from { opacity: 0; transform: translateY(14px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+.word { display: inline-block; opacity: 0; animation: word-in .7s cubic-bezier(.2, .8, .2, 1) forwards; }
+
+/* brand surfaces: solid accent with dark-on-lime text, soft glow */
+.brand-mark { background: var(--brand); box-shadow: 0 6px 18px -6px color-mix(in srgb, var(--brand) 70%, transparent); }
+.brand-mark::after { border-color: var(--on-brand); }
+.nav .count { color: var(--on-brand); }
+.nav a[aria-current="page"] { background: var(--surface-3); color: var(--ink); }
+.btn.primary { --c: var(--on-brand); background: var(--brand); box-shadow: 0 8px 22px -10px color-mix(in srgb, var(--brand) 85%, transparent); }
+.btn.primary:hover { filter: brightness(1.06); box-shadow: 0 12px 28px -10px color-mix(in srgb, var(--brand) 90%, transparent); }
+.btn.ok { --b: var(--ok); --c: var(--on-brand); }
+.btn { transition: transform .12s var(--ease), box-shadow .18s var(--ease), background .18s, border-color .18s, filter .18s; }
+.qcard.answered .st, .step.done .bubble, .action-row.done .check-box, .pick-row.done .check-box { color: var(--on-brand); }
+.card.lift:hover { border-color: var(--line-strong); }
+
+/* "good match" and other neutral-positive states use the info (sky) tone, distinct from lime "strong" */
+.chip.info, .badge.info { background: var(--info-soft); color: var(--info-ink); }
+.score-ring.info .f { stroke: var(--info); }

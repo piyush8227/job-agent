@@ -281,8 +281,8 @@ function stat(label, value, sub, ic, tone = "") {
 function svgDefs() {
   // must be parsed as real SVG markup (document.createElement("svg") would make an HTML element)
   return h("div", { style: { position: "absolute", width: 0, height: 0, overflow: "hidden" }, "aria-hidden": "true",
-    svg: `<svg width="0" height="0"><defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#10b981"/></linearGradient>
-          <linearGradient id="gaugeGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6366f1"/><stop offset=".6" stop-color="#8b5cf6"/><stop offset="1" stop-color="#10b981"/></linearGradient></defs></svg>` });
+    svg: `<svg width="0" height="0"><defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--info)"/><stop offset="1" style="stop-color:var(--brand)"/></linearGradient>
+          <linearGradient id="gaugeGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:var(--info)"/><stop offset="1" style="stop-color:var(--brand)"/></linearGradient></defs></svg>` });
 }
 function ring(pct, label, sub) {
   const r = 50, c = 2 * Math.PI * r;
@@ -317,7 +317,11 @@ async function viewOverview(alive) {
       h("div", { class: "row between", style: { alignItems: "flex-start", gap: "24px" } },
         h("div", { class: "stack tight grow" },
           h("div", { class: "eyebrow" }, greet),
-          h("h1", {}, `${first}, let's land your next role.`),
+          h("h1", {}, (() => {
+            const words = `${first}, let's land your next role.`.split(" ");
+            return words.map((w, i) => [h("span", { class: "word", style: { animationDelay: `${i * 70}ms` } }, i >= words.length - 2 ? h("em", {}, w) : w),
+              i < words.length - 1 ? " " : null]);
+          })()),
           h("p", { class: "muted", style: { maxWidth: "60ch" } },
             "Your knowledge base is the single source of truth. Every resume edit cites a real achievement, and anything without evidence is flagged, never invented."),
           h("div", { class: "row", style: { marginTop: "8px" } },
@@ -1642,7 +1646,7 @@ async function viewEditor(alive) {
 
 // ============ JOB SCOUT ============
 const VERDICT = {
-  strong: { label: "Strong match", tone: "ok" }, good: { label: "Good match", tone: "brand" },
+  strong: { label: "Strong match", tone: "ok" }, good: { label: "Good match", tone: "info" },
   stretch: { label: "Stretch", tone: "warn" }, skip: { label: "Skip", tone: "bad" },
 };
 

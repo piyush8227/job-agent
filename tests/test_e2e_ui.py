@@ -184,10 +184,13 @@ def test_desktop_full_journey(server, browser):
     page.wait_for_selector("text=let's land your next role")
     page.wait_for_selector("#conn-banner", state="hidden")
 
-    # ---- dark mode
+    # ---- theme toggle (the app is dark-first)
+    assert page.evaluate("document.documentElement.dataset.theme") == "dark"
+    page.click("#theme-btn")
+    assert page.evaluate("document.documentElement.dataset.theme") == "light"
+    shot(page, "13_overview_light")
     page.click("#theme-btn")
     assert page.evaluate("document.documentElement.dataset.theme") == "dark"
-    shot(page, "13_overview_dark")
     page.click("a[data-route=tailor]")
     page.wait_for_selector("#jd")
     shot(page, "14_tailor_form_dark", full=False)
