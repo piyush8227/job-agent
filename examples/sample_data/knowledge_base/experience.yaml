@@ -1,0 +1,294 @@
+- id: exp-acme-2024
+  title: Machine Learning Engineer
+  title_history:
+  - title: Jr. ML Engineer
+    start: 2024-06
+    end: 2025-05
+  - title: Machine Learning Engineer
+    start: 2025-06
+    end: present
+  company: Acme Vision Labs Pvt Ltd
+  employment_type: full_time
+  location: Bangalore
+  start: 2024-06
+  end: present
+  on_resume: true
+  ok_for_resume: true
+  summary: Joined as Jr. ML Engineer (Jun 2024); promoted to Machine Learning Engineer in Jun 2025. ML for assistive
+    AI on Vision Glasses (vision + conversational AI).
+  achievements:
+  - id: exp-acme-2024-a1
+    text: Developed and deployed machine learning models for assistive AI applications, including object detection,
+      scene understanding, currency recognition and conversational AI for Vision Glasses.
+    skills:
+    - Machine Learning
+    - Object Detection
+    - Conversational AI
+    - Model Deployment
+    source: resume
+    on_resume: true
+    ok_for_resume: true
+  - id: exp-acme-2024-a2
+    text: Managed the end-to-end ML data lifecycle, including data collection, preprocessing, annotation, augmentation,
+      dataset segregation, model training and evaluation across images, audio, text and videos.
+    skills:
+    - Data Preprocessing
+    - Data Annotation
+    - Data Augmentation
+    - Dataset Segregation
+    - Model Training
+    - Model Evaluation
+    source: resume
+    on_resume: true
+    ok_for_resume: true
+  - id: exp-acme-2024-a3
+    text: Developed and optimized YOLO-based object detection and segmentation models for real-time assistive vision
+      applications, deploying lightweight TensorFlow Lite models for offline Android inference.
+    skills:
+    - Computer Vision
+    - YOLO
+    - Object Detection
+    - Instance Segmentation
+    - TensorFlow Lite
+    - Android
+    - Model Deployment
+    source: resume
+    on_resume: true
+    ok_for_resume: true
+  - id: exp-acme-2024-a4
+    text: Built a multi-country currency detection and denomination classification pipeline using YOLO and country-specific
+      classifiers.
+    skills:
+    - YOLO
+    - Object Detection
+    - Classification
+    metrics: 93% accuracy across four countries
+    source: resume
+    on_resume: true
+    ok_for_resume: true
+  - id: exp-acme-2024-a5
+    text: Designed and shipped a Python/PyQt5 annotation and dataset segregation tool used by the team.
+    skills:
+    - Python
+    - PyQt5
+    - Data Annotation
+    - Dataset Segregation
+    metrics: adopted by 5-10 team members; per-dataset annotation time cut from ~6.5 hours to ~3 hours
+    source: resume
+    on_resume: true
+    ok_for_resume: true
+  - id: exp-acme-2024-a6
+    text: Developed a conversational AI pipeline integrating wake-word detection, speech-to-text, command parsing
+      and Gemini-based question answering for hands-free interaction with smart glasses.
+    skills:
+    - Conversational AI
+    - Wake-word Detection
+    - Speech-to-Text
+    - Gemini API
+    - Python
+    source: resume
+    on_resume: true
+    ok_for_resume: true
+  - id: exp-acme-2024-a7
+    text: Developed wake-word detection for Hey Nova and Hey Iris, used Google STT, and integrated Gemini 3.5
+      flash-lite model with Firebase Studio API.
+    skills:
+    - Wake-word Detection
+    - Speech-to-Text
+    - Gemini API
+    - Conversational AI
+    source: interview
+    on_resume: false
+    ok_for_resume: true
+  - id: exp-acme-2024-a8
+    text: Performed prompt engineering for Conversational AI feature to provide blind user-friendly responses, PII
+      detection, prevent hallucinations, and deliver short, simple, and right responses.
+    skills:
+    - Prompt Engineering
+    - Conversational AI
+    - PII detection
+    source: interview
+    on_resume: false
+    ok_for_resume: true
+  - id: exp-acme-2024-a9
+    text: Worked on image classification models, object detection models, instance segmentation models, wake-word
+      models, NLP NER models, and intent classification NLP models.
+    skills:
+    - Classification
+    - Object Detection
+    - Instance Segmentation
+    - Wake-word Detection
+    - Named Entity Recognition
+    source: interview
+    on_resume: false
+    ok_for_resume: true
+  - id: exp-acme-2024-a10
+    text: Implemented models in Android apps and used a Java-based Android app for testing.
+    skills:
+    - Java
+    - Android
+    - Software Testing
+    - Model Deployment
+    source: interview
+    on_resume: false
+    ok_for_resume: true
+  - id: exp-acme-2024-a11
+    text: Promoted from Jr. ML Engineer to Machine Learning Engineer in June 2025.
+    skills: []
+    source: interview
+    on_resume: false
+    ok_for_resume: false
+  - id: exp-acme-2024-a12
+    text: 'Built an end-to-end currency recognition pipeline for India, Kuwait, Saudi Arabia and USA notes: an object
+      detection model finds a single currency note among other reading materials (newspapers, visiting cards, novels,
+      paper sheets), crops its bounding box and routes it to one of four country-specific denomination classification
+      models.'
+    skills:
+    - Computer Vision
+    - Object Detection
+    - Classification
+    - YOLO
+    metrics: 4 countries; 1 object detection model + 4 denomination classifiers
+    source: interview
+    on_resume: false
+    ok_for_resume: true
+  - id: exp-acme-2024-a13
+    text: Owned the currency recognition pipeline from data collection, data cleaning and data augmentation through
+      model training, evaluation on real-world datasets and live real-world testing.
+    skills:
+    - Computer Vision
+    - Data Preprocessing
+    - Data Augmentation
+    - Model Training
+    - Model Evaluation
+    source: interview
+    on_resume: false
+    ok_for_resume: true
+  - id: exp-acme-2024-a14
+    text: Deployed the currency recognition pipeline in the iOS and Android applications.
+    skills:
+    - Model Deployment
+    - Android
+    - iOS
+    source: interview
+    on_resume: false
+    ok_for_resume: true
+  - id: exp-acme-2024-a15
+    text: Trained a DistilBERT intent classification model for the Hey Nova chatbot mode of the VisionAssist
+      app, classifying user queries into 19 smart-glasses feature classes, on 15,000 labelled records.
+    skills:
+    - Natural Language Processing
+    - Intent Classification
+    - DistilBERT
+    - Fine-tuning
+    - Classification
+    - Model Training
+    metrics: 19 intent classes; 15,000 records
+    source: interview
+    on_resume: false
+    ok_for_resume: true
+  - id: exp-acme-2024-a16
+    text: Collected real user queries from the VisionAssist app, then curated, cleaned and annotated them
+      into 19 intent classes to build the intent classification dataset.
+    skills:
+    - Data Preprocessing
+    - Data Annotation
+    - Natural Language Processing
+    metrics: 19 classes
+    source: interview
+    on_resume: false
+    ok_for_resume: true
+  - id: exp-acme-2024-a17
+    text: 'Fine-tuned YOLO12n for instance segmentation of walkable paths in indoor and outdoor scenes: footpaths,
+      floors and staircases are masked as walkable, while walls and roads are kept as fall-prevention classes.'
+    skills:
+    - Computer Vision
+    - Instance Segmentation
+    - YOLO
+    - Fine-tuning
+    - Model Training
+    metrics: '5 classes: footpath, road, floor, wall, staircase'
+    source: interview
+    on_resume: false
+    ok_for_resume: true
+  - id: exp-acme-2024-a18
+    text: Built the walkable-path segmentation dataset from real-world images captured with mobile cameras and the
+      vision glasses camera, plus web sources and frames extracted from online videos.
+    skills:
+    - Computer Vision
+    - Data Preprocessing
+    source: interview
+    on_resume: false
+    ok_for_resume: true
+- id: exp-brightpath-2024
+  title: Data Analyst
+  title_history: []
+  company: Brightpath Analytics
+  employment_type: contract
+  location: Pune
+  start: 2024-05
+  end: 2024-06
+  on_resume: false
+  ok_for_resume: true
+  summary: 1 month contract working on tabular data of students and their colleges information.
+  achievements:
+  - id: exp-brightpath-2024-a1
+    text: Handled daily 3000-5000 tabular data, cleaned it, structured it, drew insights out of it, and used Power
+      BI to present it to seniors.
+    skills:
+    - Power BI
+    - Microsoft Excel
+    - Microsoft PowerPoint
+    metrics: 3000-5000
+    source: interview
+    on_resume: false
+    ok_for_resume: true
+- id: exp-northstar-priva-2021
+  title: Machine Learning Intern
+  title_history: []
+  company: Northstar AI Pvt Ltd
+  employment_type: internship
+  start: 2021-11
+  end: 2021-12
+  on_resume: false
+  ok_for_resume: true
+  summary: Worked on development of Predictive and Descriptive analytics for large numerical datasets.
+  achievements:
+  - id: exp-northstar-priva-2021-a1
+    text: Used on ICMR health dataset to build supervised models for disease risk prediction, enabling early identification
+      of vulnerable populations and supporting data driven health policy interventions.
+    skills:
+    - Machine Learning
+    - Model Training
+    source: interview
+    on_resume: false
+    ok_for_resume: true
+  - id: exp-northstar-priva-2021-a2
+    text: Analyzed the Global Youth Tobacco Survey (GYTS-4) dataset using classification and clustering techniques
+      to identify high-risk demographic groups for tobacco consumption, providing actionable insights for preventive
+      awareness campaigns.
+    skills:
+    - Classification
+    source: interview
+    on_resume: false
+    ok_for_resume: true
+  - id: exp-northstar-priva-2021-a3
+    text: Applied time-series forecasting and anomaly detection on local crime datasets to predict crime hot-spots,
+      contributing to potential resource allocation strategies for community safety and urban planning.
+    skills: []
+    source: interview
+    on_resume: false
+    ok_for_resume: true
+  - id: exp-northstar-priva-2021-a4
+    text: Developed end-to-end ML pipelines from performing data cleaning, feature engineering, model training,
+      evaluation, visualization across projects, ensuring reproducibility and producing insights with their measurable
+      societal impact.
+    skills:
+    - Data Preprocessing
+    - Feature Engineering
+    - Model Training
+    - Model Evaluation
+    - Data Augmentation
+    source: interview
+    on_resume: false
+    ok_for_resume: true

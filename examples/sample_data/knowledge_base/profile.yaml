@@ -1,0 +1,37 @@
+name: Alex Rivera
+headline: NLP Engineer | Machine Learning Engineer | Python | NER | RAG
+email: alex.rivera@example.com
+phone: +91-9000000000
+location: Bengaluru, India
+links:
+  linkedin: https://www.linkedin.com/in/alex-rivera-demo/
+  github: https://github.com/alex-rivera-demo
+preferences:
+  target_roles:
+  - NLP Engineer
+  - Machine Learning Engineer
+  - ML Engineer
+  - GenAI Engineer/Developer
+  - AI Engineer/Developer
+  - Agentic AI Developer/Engineer
+  - LLM App Developer
+  - Prompt Engineer
+  locations:
+  - Bengaluru
+  - Pune
+  - Remote (India)
+  years_of_experience: 2 years and 7 months
+  notice_period: 30 days
+  industries_preferred:
+  - Product based companies
+  - mid stage startups
+  - AI startups
+  industries_avoid:
+  - Aviation
+  - Manufacturing
+  - Medical Equipment Manufacturing
+  - Networking or Cybersecurity
+  company_types: []
+  salary_expectation: Market rate
+  other:
+  - Interested in AI product companies and startups

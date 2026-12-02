@@ -1,0 +1,263 @@
+- name: Python
+  category: Programming
+  aliases: []
+- name: SQL
+  category: Programming
+  aliases: []
+  note: Used in college and a few college projects (user's answer).
+- name: Java
+  category: Programming
+  aliases: []
+- name: Natural Language Processing
+  category: NLP & LLM
+  aliases:
+  - NLP
+- name: Named Entity Recognition
+  category: NLP & LLM
+  aliases:
+  - NER
+- name: Text Processing
+  category: NLP & LLM
+  aliases: []
+- name: Classification
+  category: NLP & LLM
+  aliases: []
+- name: RAG
+  category: NLP & LLM
+  aliases:
+  - Retrieval-Augmented Generation
+- name: Embeddings
+  category: NLP & LLM
+  aliases: []
+- name: Prompt Engineering
+  category: NLP & LLM
+  aliases: []
+- name: Conversational AI
+  category: NLP & LLM
+  aliases: []
+- name: Gemini API
+  category: NLP & LLM
+  aliases:
+  - Gemini
+  - LLM API
+  - LLM APIs
+- name: LLM Evaluation
+  category: NLP & LLM
+  aliases: []
+- name: Multi-Agent Systems
+  category: NLP & LLM
+  aliases:
+  - Multi-agent
+- name: Machine Learning
+  category: Machine Learning
+  aliases: []
+- name: Model Training
+  category: Machine Learning
+  aliases: []
+- name: Fine-tuning
+  category: Machine Learning
+  aliases:
+  - Finetuning
+- name: Model Evaluation
+  category: Machine Learning
+  aliases: []
+- name: Object Detection
+  category: Machine Learning
+  aliases: []
+- name: Instance Segmentation
+  category: Machine Learning
+  aliases:
+  - Segmentation
+- name: Model Deployment
+  category: Machine Learning
+  aliases: []
+- name: Wake-word Detection
+  category: Speech
+  aliases: []
+- name: Speech-to-Text
+  category: Speech
+  aliases:
+  - STT
+  - ASR
+- name: PyTorch
+  category: Frameworks & Libraries
+  aliases: []
+- name: TensorFlow
+  category: Frameworks & Libraries
+  aliases: []
+- name: Keras
+  category: Frameworks & Libraries
+  aliases: []
+- name: TensorFlow Lite
+  category: Frameworks & Libraries
+  aliases:
+  - TFLite
+- name: Hugging Face Transformers
+  category: Frameworks & Libraries
+  aliases:
+  - Transformers
+  - Hugging Face
+- name: YOLO
+  category: Frameworks & Libraries
+  aliases:
+  - YOLO12
+  - YOLOv12
+  - YOLO12n
+- name: LangChain
+  category: Frameworks & Libraries
+  aliases: []
+- name: LangGraph
+  category: Frameworks & Libraries
+  aliases: []
+- name: PyQt5
+  category: Frameworks & Libraries
+  aliases: []
+- name: FAISS
+  category: Vector Databases
+  aliases: []
+  note: User states they used and implemented it through project work; the projects are not yet described in the
+    KB.
+- name: Pinecone
+  category: Vector Databases
+  aliases: []
+  note: User states they used and implemented it through project work; the projects are not yet described in the
+    KB.
+- name: Qdrant
+  category: Vector Databases
+  aliases: []
+  note: User states they used and implemented it through project work; the projects are not yet described in the
+    KB.
+- name: ChromaDB
+  category: Vector Databases
+  aliases: []
+  note: User states they used and implemented it through project work; the projects are not yet described in the
+    KB.
+- name: Milvus
+  category: Vector Databases
+  aliases: []
+  note: User states they used and implemented it through project work; the projects are not yet described in the
+    KB.
+- name: PostgreSQL
+  category: Vector Databases
+  aliases:
+  - Postgres
+  note: User states they used and implemented it through project work; the projects are not yet described in the
+    KB.
+- name: Data Preprocessing
+  category: Data Processing & Annotation
+  aliases: []
+- name: Data Annotation
+  category: Data Processing & Annotation
+  aliases: []
+- name: Dataset Segregation
+  category: Data Processing & Annotation
+  aliases: []
+- name: Data Validation
+  category: Data Processing & Annotation
+  aliases: []
+- name: Data Augmentation
+  category: Data Processing & Annotation
+  aliases: []
+- name: FastAPI
+  category: APIs & Deployment
+  aliases: []
+  note: Used in personal projects; FastAPI and REST APIs were common across them (user's answer).
+- name: REST APIs
+  category: APIs & Deployment
+  aliases:
+  - REST
+  note: Used in personal projects together with FastAPI (user's answer).
+- name: Docker
+  category: APIs & Deployment
+  aliases: []
+  note: Used in personal projects only (user's answer).
+- name: Git
+  category: APIs & Deployment
+  aliases: []
+- name: GitHub Actions
+  category: APIs & Deployment
+  aliases: []
+  note: Used in one personal project to deploy an app to Hugging Face Spaces (user's answer).
+- name: GCP
+  category: APIs & Deployment
+  aliases:
+  - Google Cloud
+  note: Used in personal projects only (user's answer).
+- name: Hugging Face Spaces
+  category: APIs & Deployment
+  aliases: []
+  note: Deployed one personal project app here via GitHub Actions (user's answer).
+- name: PyInstaller
+  category: APIs & Deployment
+  aliases: []
+- name: Android
+  category: APIs & Deployment
+  aliases: []
+- name: Software Testing
+  category: APIs & Deployment
+  aliases: []
+- name: Claude Code
+  category: AI-Assisted Development
+  aliases: []
+  note: Used for developing entire SnP Image Labeler and data segregation tool
+- name: OpenAI Codex
+  category: AI-Assisted Development
+  aliases: []
+  note: Used for daily tasks and personal projects
+- name: Cursor
+  category: AI-Assisted Development
+  aliases: []
+  note: Used as a development IDE
+- name: Power BI
+  aliases: []
+- name: Microsoft Excel
+  aliases: []
+- name: Microsoft PowerPoint
+  aliases: []
+- name: PII detection
+  aliases: []
+- name: Computer Vision
+  category: Machine Learning
+  aliases: []
+- name: Large Language Models
+  category: NLP & LLM
+  aliases:
+  - LLM
+  - LLMs
+- name: Gemma
+  category: NLP & LLM
+  aliases: []
+- name: Model Quantization
+  category: Machine Learning
+  aliases:
+  - Quantization
+- name: On-device AI
+  category: Machine Learning
+  aliases:
+  - Edge AI
+  - Edge ML
+- name: Feature Engineering
+  aliases: []
+- name: iOS
+  category: APIs & Deployment
+  aliases: []
+- name: DistilBERT
+  category: NLP & LLM
+  aliases:
+  - Distil BERT
+- name: Intent Classification
+  category: NLP & LLM
+  aliases:
+  - Intent Detection
+- name: Pydantic
+  category: Programming
+  aliases: []
+- name: Playwright
+  category: Frameworks & Libraries
+  aliases: []
+- name: Agentic AI
+  category: NLP & LLM
+  aliases:
+  - AI Agents
+  - Agentic Workflows
+  - Agentic AI Workflows

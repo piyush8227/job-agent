@@ -1,0 +1,275 @@
+- id: proj-guardian-chatbot
+  name: Guardian Chatbot - AI Assistant for Vision Glasses
+  tagline: Offline, voice-interactive AI companion for blind users (Acme Vision Labs)
+  status: work project at Acme Vision Labs, Apr 2026 - present
+  skills:
+  - RAG
+  - Large Language Models
+  - Gemma
+  - Model Quantization
+  - Conversational AI
+  - Python
+  links: []
+  on_resume: false
+  ok_for_resume: true
+  achievements:
+  - id: proj-guardian-chatbot-a1
+    text: Built an offline, voice-interactive AI companion that gives blind users instant, on-device guidance on
+      device features and troubleshooting, reducing helpdesk dependency.
+    skills:
+    - Conversational AI
+    - On-device AI
+    source: linkedin
+    on_resume: false
+    ok_for_resume: true
+  - id: proj-guardian-chatbot-a2
+    text: Ran a quantized Gemma 2B LLM fully offline (100% on-device for user privacy) with responses under 800
+      ms.
+    skills:
+    - Large Language Models
+    - Gemma
+    - Model Quantization
+    - On-device AI
+    metrics: responses under 800 ms; 100% offline
+    source: linkedin
+    on_resume: false
+    ok_for_resume: true
+  - id: proj-guardian-chatbot-a3
+    text: Implemented RAG-based knowledge injection with unified one-shot LLM orchestration.
+    skills:
+    - RAG
+    - Large Language Models
+    source: linkedin
+    on_resume: false
+    ok_for_resume: true
+  - id: proj-guardian-chatbot-a4
+    text: Added emotional tone detection (urgent / frustrated / confused) with adaptive responses, a 4-level fallback
+      so the assistant is never silent, real-time device-state awareness (battery, connectivity, modes) and haptic
+      feedback for listening / thinking / speaking states.
+    skills:
+    - Conversational AI
+    metrics: 4-level fallback
+    source: linkedin
+    on_resume: false
+    ok_for_resume: true
+- id: proj-ner-cnn-bilstm
+  name: Named Entity Recognition using CNN-BiLSTM
+  status: self-study / reproduction of a reference architecture
+  skills:
+  - Python
+  - Keras
+  - TensorFlow
+  - Natural Language Processing
+  - Named Entity Recognition
+  links: []
+  on_resume: true
+  ok_for_resume: true
+  achievements:
+  - id: proj-ner-cnn-bilstm-a1
+    text: Explored a NER architecture combining character-level CNNs and Bidirectional LSTMs for contextual word
+      representation, on the CoNLL-2003 dataset (token-level classification / sequence labelling).
+    skills:
+    - Named Entity Recognition
+    - Keras
+    - TensorFlow
+    source: resume
+    on_resume: true
+    ok_for_resume: true
+  - id: proj-ner-cnn-bilstm-a2
+    text: Studied character embeddings, word embeddings and contextual feature extraction for identifying persons,
+      organizations and locations.
+    skills:
+    - Embeddings
+    - Natural Language Processing
+    - Text Processing
+    source: resume
+    on_resume: true
+    ok_for_resume: true
+  - id: proj-ner-cnn-bilstm-a3
+    text: Evaluated NER performance using F1-score; the reference implementation reports 90.9% test F1.
+    skills:
+    - Model Evaluation
+    metrics: reference implementation reports 90.9% test F1 (own result not recorded yet)
+    source: resume
+    on_resume: true
+    ok_for_resume: true
+- id: proj-snp-image-labeler
+  name: SnP Image Labeler
+  tagline: A desktop annotation platform
+  status: in production use
+  skills:
+  - Python
+  - PyQt5
+  - PyInstaller
+  links: []
+  on_resume: true
+  ok_for_resume: true
+  achievements:
+  - id: proj-snp-image-labeler-a1
+    text: Built a desktop application combining image annotation and dataset segregation into a single workflow,
+      replacing separate manual processes.
+    skills:
+    - Data Annotation
+    - Dataset Segregation
+    source: resume
+    on_resume: true
+    ok_for_resume: true
+  - id: proj-snp-image-labeler-a2
+    text: Implemented labelled bounding-box annotation, class-based image segregation, multi-class assignment and
+      ratio-driven train/test/validation splits.
+    skills:
+    - Data Annotation
+    - Dataset Segregation
+    source: resume
+    on_resume: true
+    ok_for_resume: true
+  - id: proj-snp-image-labeler-a3
+    text: Developed an append-only CSV record system to track completed work and resume interrupted tasks across
+      sessions.
+    skills:
+    - Python
+    source: resume
+    on_resume: true
+    ok_for_resume: true
+  - id: proj-snp-image-labeler-a4
+    text: Optimized record handling from O(n) to O(1) writes.
+    skills:
+    - Python
+    metrics: time to sort 2,000 images cut from 104 s to 18 s
+    source: resume
+    on_resume: true
+    ok_for_resume: true
+  - id: proj-snp-image-labeler-a5
+    text: Packaged the app for Windows, Linux and macOS with PyInstaller and validated it with a regression suite
+      and a load benchmark.
+    skills:
+    - PyInstaller
+    - Software Testing
+    metrics: 121-check regression suite; 20,000-image load benchmark
+    source: resume
+    on_resume: true
+    ok_for_resume: true
+  - id: proj-snp-image-labeler-a6
+    text: Adopted by 5-10 engineers.
+    skills: []
+    metrics: per-dataset annotation time reduced by ~55%
+    source: resume
+    on_resume: true
+    ok_for_resume: true
+  - id: proj-snp-image-labeler-a7
+    text: Developed entire SnP Image Labeler using Claude Code.
+    skills:
+    - Claude Code
+    source: interview
+    on_resume: false
+    ok_for_resume: true
+- id: proj-ai-code-review
+  name: AI Code Review System
+  tagline: Multi-agent developer workflow - evaluation harness for AI-generated code
+  status: self-directed project, not deployed in production
+  skills:
+  - LangGraph
+  - Python
+  links: []
+  on_resume: true
+  ok_for_resume: true
+  achievements:
+  - id: proj-ai-code-review-a1
+    text: Built a three-agent LangGraph workflow (generator, reviewer, manager) to automate Python code generation,
+      review and documentation, with conditional Pass/Fail routing.
+    skills:
+    - LangGraph
+    - Multi-Agent Systems
+    source: resume
+    on_resume: true
+    ok_for_resume: true
+  - id: proj-ai-code-review-a2
+    text: Added automated evaluation gates for correctness and efficiency, routing rejected outputs back for regeneration;
+      tested on simple DSA problems.
+    skills:
+    - LLM Evaluation
+    source: resume
+    on_resume: true
+    ok_for_resume: true
+- id: proj-job-agent
+  name: Agentic Job-Search Assistant
+  tagline: Multi-agent LangGraph + Gemini system with a FastAPI backend
+  status: personal project, Nov 2026 - present (built with AI coding assistants)
+  skills:
+  - LangGraph
+  - Multi-Agent Systems
+  - Agentic AI
+  - Gemini API
+  - FastAPI
+  - REST APIs
+  - Pydantic
+  - Python
+  - Playwright
+  links: []
+  on_resume: false
+  ok_for_resume: true
+  achievements:
+  - id: proj-job-agent-a1
+    text: Built an agentic job-search assistant with six LangGraph workflows (job scouting, resume tailoring, profile
+      audit, outreach drafting, knowledge-base interview) and an orchestrator graph that routes and delegates tasks
+      to the other workflows.
+    skills:
+    - LangGraph
+    - Multi-Agent Systems
+    - Agentic AI
+    - Python
+    metrics: 6 LangGraph workflows
+    source: interview
+    on_resume: false
+    ok_for_resume: true
+  - id: proj-job-agent-a2
+    text: Implemented stateful, long-running workflows with LangGraph checkpointing and human-in-the-loop interrupts
+      that pause a run for approval and resume it with the user's decision.
+    skills:
+    - LangGraph
+    - Agentic AI
+    source: interview
+    on_resume: false
+    ok_for_resume: true
+  - id: proj-job-agent-a3
+    text: Built a FastAPI backend with 52 REST endpoints that runs agent workflows as background jobs on worker
+      threads, streams progress events that clients poll incrementally, and supports cancellation.
+    skills:
+    - FastAPI
+    - REST APIs
+    - Python
+    metrics: 52 REST endpoints
+    source: interview
+    on_resume: false
+    ok_for_resume: true
+  - id: proj-job-agent-a4
+    text: Used Pydantic structured outputs for every Gemini call, with timeouts, retries and fallback to a second
+      model for reliability.
+    skills:
+    - Pydantic
+    - Gemini API
+    - Large Language Models
+    source: interview
+    on_resume: false
+    ok_for_resume: true
+  - id: proj-job-agent-a5
+    text: Added a deterministic fact-checker that validates every LLM-proposed resume edit against a knowledge base
+      (citations, skills, numbers) and sends rejected edits back to the LLM for up to three retries.
+    skills:
+    - LLM Evaluation
+    - Prompt Engineering
+    - Python
+    source: interview
+    on_resume: false
+    ok_for_resume: true
+  - id: proj-job-agent-a6
+    text: Automated LinkedIn reading with Playwright over the Chrome DevTools Protocol, with guarded clicks and
+      rate limits, and covered the system with 150+ automated tests including browser end-to-end tests.
+    skills:
+    - Playwright
+    - Software Testing
+    - Python
+    metrics: 150+ automated tests
+    source: interview
+    on_resume: false
+    ok_for_resume: true

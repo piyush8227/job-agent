@@ -1,0 +1,23 @@
+# secrets and local environment
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# personal data: never commit (the fictional sample lives in examples/sample_data)
+/knowledge_base/
+/base_resume/
+/applications/
+/profile_review/
+/scans/
+/outreach/
+/runs/
+/tracker.csv
+/tracker.tmp
+/jobs_seen.json
+/browser_usage.json
+/browser_profile/
+
+# Word lock files
+~$*

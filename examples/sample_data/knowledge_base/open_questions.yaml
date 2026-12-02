@@ -1,0 +1,59 @@
+# Questions the intake interview asks. status: open | answered | skipped
+# Add your own any time; the interview picks up every "open" one.
+- id: q-gap-2022-2024
+  status: answered
+  question: Your B.Tech ended in 2022 and Acme started June 2024. What did you do in between? List every job,
+    internship, contract, freelance gig or part-time work (even 1 month), with dates, company, role and tools used.
+- id: q-hidden-work
+  status: answered
+  question: Any work that is NOT on your resume or LinkedIn at all (like a short contract, a side gig, helping a
+    friend's startup, college internships)? Give dates, what you did and tools used.
+- id: q-acme-metrics
+  status: skipped
+  question: 'Acme vision work: any numbers you can stand behind? e.g. number of object classes, mAP, inference latency
+    on device, model size before/after optimisation, devices or users served, team size.'
+- id: q-acme-conversational
+  status: answered
+  question: 'Acme conversational AI pipeline: which wake-word and speech-to-text tools/models did you use, which Gemini
+    model/API, and any latency or accuracy numbers? Did you do any prompt engineering or RAG there?'
+- id: q-snp-vs-acme-tool
+  status: answered
+  question: Is the SnP Image Labeler the same tool as the PyQt5 annotation tool you built at Acme, or a separate one?
+- id: q-rag-llm
+  status: answered
+  question: Your resume lists RAG, Embeddings, LangChain and Hugging Face Transformers, but no achievement backs them
+    yet. Where did you actually build with them (projects, job, coursework)? What did you build, with which tools?
+- id: q-vector-dbs
+  status: answered
+  question: You list FAISS, Pinecone, Qdrant, ChromaDB, Milvus and PostgreSQL. Which of these have you actually used,
+    and in what? Be honest - any you only read about should come off the resume.
+- id: q-finetuning-pytorch
+  status: skipped
+  question: Fine-tuning and PyTorch are listed. What models have you fine-tuned (YOLO counts), on what data, with which
+    framework, and what improved?
+- id: q-deploy-stack
+  status: answered
+  question: FastAPI, REST APIs, Docker, GitHub Actions, GCP, Hugging Face Spaces - where did you use each one?
+- id: q-sql-java
+  status: answered
+  question: Where have you used SQL and Java (job, projects, college)? How deep?
+- id: q-ai-tools
+  status: answered
+  question: Claude Code, OpenAI Codex, Cursor - how do you use them in real work? Anything concrete you shipped with them?
+- id: q-study-projects
+  status: answered
+  question: Do any side projects deserve a place on your resume?
+- id: q-ner-own-result
+  status: answered
+  question: For the NER CNN-BiLSTM project, did you train it yourself? If so, what F1 did YOU get (vs the reference 90.9%)?
+- id: q-certs-extras
+  status: answered
+  question: Any certifications, courses, hackathons, publications, open-source contributions, awards or talks?
+- id: q-targets
+  status: answered
+  question: 'Job targeting: which roles exactly (e.g. ML Engineer, NLP Engineer, GenAI/LLM Engineer, Computer Vision
+    Engineer)? Locations (Bengaluru/Pune/remote)? Your total years of experience, notice period, expected salary range?'
+- id: q-industries
+  status: answered
+  question: Industries or company types you prefer or want to avoid (e.g. product vs service companies, startups vs
+    MNCs, healthcare, fintech)? Any companies you will not apply to?

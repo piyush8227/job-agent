@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Job Agent</title>
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%234f46e5'/%3E%3Cpath d='M10 17l4 4 8-10' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/app.css">
+  <script>
+    // apply saved theme before first paint (no flash)
+    try { const t = localStorage.getItem("ja.theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#view">Skip to content</a>
+  <div class="app">
+    <aside class="sidebar" aria-label="Main navigation">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-text">Job Agent</span>
+      </div>
+      <nav class="nav" id="nav"></nav>
+      <div class="sidebar-foot">
+        <div class="model-pill" id="model-pill" title="Gemini models in use"><span class="dot"></span><span class="label">Connecting...</span></div>
+        <button class="icon-btn" id="theme-btn" type="button" aria-label="Toggle dark mode"></button>
+      </div>
+    </aside>
+    <main class="main">
+      <div class="banner" id="conn-banner" role="status" hidden>
+        <span class="spinner sm"></span> Can't reach the Job Agent server. Retrying... (is <code>python -m jobagent.server</code> still running?)
+      </div>
+      <div class="banner warn" id="key-banner" role="status" hidden>
+        No Gemini key found. Add <code>GOOGLE_API_KEY</code> to <code>job-agent/.env</code> and restart the server.
+      </div>
+      <div id="view" class="view" tabindex="-1"></div>
+    </main>
+  </div>
+  <nav class="tabbar" id="tabbar" aria-label="Main navigation"></nav>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <noscript><p class="noscript">Job Agent needs JavaScript enabled.</p></noscript>
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>

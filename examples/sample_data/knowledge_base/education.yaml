@@ -1,0 +1,14 @@
+- id: edu-pgd-lakeside
+  degree: PGD in Artificial Intelligence & Machine Learning
+  institution: Lakeside Institute of Technology
+  location: Pune
+  start: '2023'
+  end: '2024'
+  grade: CGPA 9.15
+- id: edu-btech-riverside
+  degree: B.Tech in Computer Science Engineering
+  institution: Riverside College of Engineering
+  location: Mumbai
+  start: '2018'
+  end: '2022'
+  grade: CGPA 8.00
