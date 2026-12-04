@@ -21,7 +21,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import audit, browser, config, intake, outreach, pipeline, resume_editor, scout, tailor
+from . import audit, browser, config, intake, outreach, person, pipeline, resume_editor, scout, tailor
 from .jobs import Job, JobStore
 from .kb import KB_LOCK, Experience, KnowledgeBase, Project
 from .resume_doc import full_text
@@ -31,7 +31,7 @@ STATUSES = ["resume_ready", "applied", "interviewing", "offer", "rejected", "ski
 
 app = FastAPI(title="Job Agent", docs_url=None, redoc_url=None)
 jobs = JobStore()
-GRAPHS = {"intake": intake.build_graph(), "tailor": tailor.build_graph(), "scout": scout.build_graph(), "audit": audit.build_graph(), "outreach": outreach.build_graph(), "pipeline": pipeline.build_graph()}
+GRAPHS = {"intake": intake.build_graph(), "tailor": tailor.build_graph(), "scout": scout.build_graph(), "audit": audit.build_graph(), "outreach": outreach.build_graph(), "person": person.build_graph(), "pipeline": pipeline.build_graph()}
 
 
 @app.middleware("http")
@@ -476,13 +476,13 @@ def scout_defaults():
     prefs = _kb().profile.preferences
     locs = [l for l in prefs.locations if not l.lower().startswith("remote")][:2]
     return {"keywords": prefs.target_roles[:3] or ["Machine Learning Engineer"], "locations": locs or [""],
-            "days": 7, "max_jobs": 10, "max_allowed": scout.MAX_JOBS, "pace": list(browser.PACE)}
+            "days": 1, "max_jobs": 10, "max_allowed": scout.MAX_JOBS, "pace": list(browser.PACE)}
 
 
 class ScoutIn(BaseModel):
     keywords: list[str] = Field(min_length=1, max_length=6)
     locations: list[str] = Field(default_factory=lambda: [""], max_length=4)
-    days: int = Field(7, ge=1, le=30)
+    days: int = Field(1, ge=1, le=30)
     max_jobs: int = Field(10, ge=1, le=scout.MAX_JOBS)
     include_seen: bool = False
 
@@ -499,7 +499,7 @@ def scout_start(body: ScoutIn):
         raise HTTPException(400, "Connect LinkedIn first (LinkedIn screen: Open Chrome and sign in).")
     scan_id = scout.new_scan_id()
     job = jobs.add(Job("scout", GRAPHS["scout"], {"scan_id": scan_id, "queries": queries}))
-    job.start({"scan_id": scan_id, "queries": queries, "days": body.days if body.days in (1, 7, 30) else 7,
+    job.start({"scan_id": scan_id, "queries": queries, "days": body.days if body.days in (1, 7, 30) else 1,
                "max_jobs": body.max_jobs, "include_seen": body.include_seen})
     return job.snapshot()
 
@@ -645,6 +645,36 @@ def outreach_start(body: OutreachIn):
     return job.snapshot()
 
 
+class PersonIn(BaseModel):
+    urls: list[str] = Field(min_length=1, max_length=person.MAX_PEOPLE)
+    purpose: str = "networking"
+    company: str | None = Field(None, max_length=120)
+    role: str | None = Field(None, max_length=160)
+    job_id: str | None = Field(None, pattern=r"^\d{5,15}$")
+    url: str | None = Field(None, max_length=600)
+    description: str = Field("", max_length=20000)
+    note: str = Field("", max_length=500)
+
+
+@app.post("/api/outreach/person/start")
+def outreach_person_start(body: PersonIn):
+    urls = list(dict.fromkeys(u.strip() for u in body.urls if u.strip()))
+    bad = [u for u in urls if not person.profile_slug(u)]
+    if not urls or bad:
+        raise HTTPException(400, f"Not a LinkedIn profile link: {bad[0] if bad else '(empty)'}. "
+                                 "Use links like https://www.linkedin.com/in/name/")
+    if body.purpose not in person.PURPOSES:
+        raise HTTPException(400, "Unknown purpose")
+    st = _browser_call(lambda: browser.get_agent().status())
+    if st["state"] != "signed_in":
+        raise HTTPException(400, "Connect LinkedIn first (LinkedIn screen: Open Chrome and sign in).")
+    oid = person.new_id(urls)
+    job = {k: getattr(body, k) for k in ("company", "role", "job_id", "url", "description")} if body.role else {}
+    j = jobs.add(Job("outreach", GRAPHS["person"], {"oid": oid, "company": "person"}))
+    j.start({"oid": oid, "urls": urls, "purpose": body.purpose, "job": job, "note": body.note.strip()})
+    return j.snapshot()
+
+
 @app.get("/api/outreach")
 def outreach_list():
     return outreach.list_all()
@@ -724,7 +754,7 @@ def pipeline_start(body: PipelineIn):
                                  "Read fewer jobs, turn off outreach, or run it tomorrow.")
     run_id = pipeline.new_run_id()
     job = jobs.add(Job("pipeline", GRAPHS["pipeline"], {"run_id": run_id, "estimate": need}))
-    job.start({"run_id": run_id, "settings": {"queries": queries, "days": body.days if body.days in (1, 7, 30) else 7,
+    job.start({"run_id": run_id, "settings": {"queries": queries, "days": body.days if body.days in (1, 7, 30) else 1,
                                                "max_jobs": body.max_jobs, "include_seen": body.include_seen,
                                                "tailor": body.tailor, "outreach": body.outreach}})
     return job.snapshot()

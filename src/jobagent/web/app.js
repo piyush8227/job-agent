@@ -1745,6 +1745,7 @@ async function viewScout(alive) {
 
   function drawForm() {
     const saved = store.get("scout.form", null) || { keywords: defaults.keywords, locations: defaults.locations, days: defaults.days, max_jobs: defaults.max_jobs, include_seen: false };
+    if (!saved.recentFirst) { saved.days = 1; saved.recentFirst = true; store.set("scout.form", saved); } // default moved to past 24 h
     const save = () => store.set("scout.form", saved);
     const days = h("div", { class: "seg" }, [[1, "Past 24 h"], [7, "Past week"], [30, "Past month"]].map(([d, l]) =>
       h("button", { type: "button", "aria-pressed": String(saved.days === d), onclick: (e) => {
@@ -1926,8 +1927,9 @@ async function viewAutopilot(alive) {
   }
 
   function drawSetup() {
-    const saved = store.get("pipeline.form", null) || { keywords: defaults.keywords, locations: defaults.locations, days: 7, max_jobs: 10,
+    const saved = store.get("pipeline.form", null) || { keywords: defaults.keywords, locations: defaults.locations, days: defaults.days ?? 1, max_jobs: 10,
       include_seen: false, tailor: true, outreach: true, expected_picks: 3 };
+    if (!saved.recentFirst) { saved.days = 1; saved.recentFirst = true; store.set("pipeline.form", saved); } // default moved to past 24 h
     const save = () => { store.set("pipeline.form", saved); budget(); };
     const left = li.usage ? li.usage.cap - li.usage.pages : 0;
     const est = h("div", { class: "budget" });
@@ -1940,6 +1942,9 @@ async function viewAutopilot(alive) {
     const toggle = (key, label, sub) => h("label", { class: "switch", style: { alignItems: "flex-start" } },
       h("input", { type: "checkbox", checked: saved[key], onchange: (e) => { saved[key] = e.target.checked; save(); } }), h("span", { class: "track" }),
       h("span", {}, h("b", { style: { color: "var(--ink)" } }, label), h("br"), h("span", { class: "tiny" }, sub)));
+    const days = h("div", { class: "seg" }, [[1, "Past 24 h"], [7, "Past week"], [30, "Past month"]].map(([d, l]) =>
+      h("button", { type: "button", "aria-pressed": String(saved.days === d), onclick: (e) => {
+        saved.days = d; save(); days.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", "false")); e.currentTarget.setAttribute("aria-pressed", "true"); } }, l)));
     const count = h("b", {}, String(saved.max_jobs));
     const slider = h("input", { type: "range", class: "range", min: 1, max: defaults.max_allowed, value: saved.max_jobs, "aria-label": "Jobs to read",
       oninput: (e) => { saved.max_jobs = +e.target.value; count.textContent = saved.max_jobs; save(); } });
@@ -1956,6 +1961,7 @@ async function viewAutopilot(alive) {
         h("div", { class: "card pad-lg stack", style: { gap: "18px" } },
           h("div", { class: "field" }, h("label", {}, "Search for"), chipInput(saved.keywords, "Add a role and press Enter", save)),
           h("div", { class: "field" }, h("label", {}, "Locations"), chipInput(saved.locations, "Add a city (empty = anywhere)", save)),
+          h("div", { class: "field" }, h("label", {}, "Posted"), days),
           h("div", { class: "field" }, h("label", {}, "Jobs to read: ", count), slider),
           h("div", { class: "grid cols-2 keep-1" },
             toggle("tailor", "Tailor a resume for each job you pick", "You approve every resume before it's saved"),
@@ -2162,6 +2168,43 @@ async function viewOutreach(alive) {
     });
   }
 
+  function personCard() {
+    const f = store.get("outreach.person", null) || { urls: "", purpose: "referral", job: "", note: "" };
+    const keep = () => store.set("outreach.person", f);
+    const urls = h("textarea", { class: "input", rows: 3, placeholder: "https://www.linkedin.com/in/name/\nOne link per line, up to 5",
+      "aria-label": "LinkedIn profile links", oninput: (e) => { f.urls = e.target.value; keep(); cost(); } }, f.urls);
+    const purposes = [["referral", "Referral"], ["job_inquiry", "Role / team"], ["alumni", "Alumni"], ["networking", "Networking"], ["advice", "Advice"]];
+    const purpose = h("div", { class: "seg wrap" }, purposes.map(([k, l]) => h("button", { type: "button", "aria-pressed": String(f.purpose === k),
+      onclick: (e) => { f.purpose = k; keep(); purpose.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", "false")); e.currentTarget.setAttribute("aria-pressed", "true"); } }, l)));
+    const job = h("select", { class: "input", "aria-label": "Job (optional)", onchange: (e) => { f.job = e.target.value; keep(); } },
+      h("option", { value: "" }, "No specific job"),
+      targets.map((t, i) => h("option", { value: String(i), ...(f.job === String(i) ? { selected: true } : {}) }, `${t.role} at ${t.company}`)));
+    const note = h("input", { class: "input", placeholder: "Optional: anything to mention (e.g. 'I applied last week')", value: f.note,
+      "aria-label": "Note for the drafts", oninput: (e) => { f.note = e.target.value; keep(); } });
+    const hint = h("span", { class: "hint" });
+    const list = () => f.urls.split(/[\s,]+/).map((u) => u.trim()).filter(Boolean);
+    const cost = () => { const n = list().length; hint.textContent = n ? `${n} ${n === 1 ? "person" : "people"} · about ${n * 3} LinkedIn pages` : "Reads each profile plus their full Experience and Education pages."; };
+    cost();
+    const go = h("button", { class: "btn primary", onclick: () => busy(go, async () => {
+      const u = list();
+      if (!u.length) { urls.classList.add("invalid"); throw new Error("Paste at least one LinkedIn profile link."); }
+      if (u.length > 5) throw new Error("Up to 5 people per run.");
+      const t = f.job !== "" ? targets[+f.job] : null;
+      const body = { urls: u, purpose: f.purpose, note: f.note.trim(),
+        ...(t ? { company: t.company, role: t.role, job_id: t.job_id, url: t.url, description: t.description || "" } : {}) };
+      const snap = await api("/api/outreach/person/start", { method: "POST", body, timeout: 40000 });
+      store.del("outreach.show"); startWatch("outreach", snap); route();
+    }) }, icon("user"), h("span", { class: "btn-label" }, "Read profiles & draft"));
+    return h("div", { class: "card stack" },
+      h("div", { class: "card-head" }, h("div", {}, h("h2", {}, "Message a person"),
+        h("p", {}, "Paste profile links. The agent reads their career, education and experience, finds real common ground, and drafts a note for each."))),
+      h("div", { class: "field" }, h("label", {}, "Profile links"), urls),
+      h("div", { class: "field" }, h("label", {}, "Why you're reaching out"), purpose),
+      h("div", { class: "grid cols-2 keep-1" }, h("div", { class: "field" }, h("label", {}, "For a job (optional)"), job),
+        h("div", { class: "field" }, h("label", {}, "Note (optional)"), note)),
+      h("div", { class: "row between" }, hint, go));
+  }
+
   function drawPick() {
     const company = h("input", { class: "input", placeholder: "Company", "aria-label": "Company" });
     const role = h("input", { class: "input", placeholder: "Role", "aria-label": "Role" });
@@ -2170,8 +2213,9 @@ async function viewOutreach(alive) {
       start(manual, { company: company.value.trim(), role: role.value.trim() });
     } }, h("span", { class: "btn-label" }, "Find people"));
     panel.replaceChildren(h("div", { class: "split-review" },
+      h("div", { class: "stack", style: { gap: "16px" } }, personCard(),
       h("div", { class: "card stack" },
-        h("div", { class: "card-head" }, h("div", {}, h("h2", {}, "Pick a job"), h("p", {}, "From your Job Scout results and applications. Best matches first."))),
+        h("div", { class: "card-head" }, h("div", {}, h("h2", {}, "Or pick a job"), h("p", {}, "From your Job Scout results and applications. Best matches first."))),
         targets.length ? h("div", { class: "list" }, targets.map((t, i) => {
           const b = h("button", { class: "btn primary sm", onclick: () => start(b, { company: t.company, role: t.role, job_id: t.job_id, url: t.url, description: t.description || "" }) },
             icon("send"), h("span", { class: "btn-label" }, "Find people"));
@@ -2180,18 +2224,20 @@ async function viewOutreach(alive) {
             v ? h("span", { class: `badge ${v.tone}` }, v.label) : h("span", { class: "badge" }, (t.verdict || "").replace("_", " ")),
             h("div", { class: "grow" }, h("b", {}, t.role), h("div", { class: "small muted" }, t.company)), b);
         })) : empty("radar", "No jobs yet", "Run Job Scout first, or enter a company below.", h("a", { class: "btn sm primary", href: "#/scout" }, "Open Job Scout")),
-        h("div", { class: "row", style: { marginTop: "6px" } }, h("div", { class: "grow" }, company), h("div", { class: "grow" }, role), manual)),
+        h("div", { class: "row", style: { marginTop: "6px" } }, h("div", { class: "grow" }, company), h("div", { class: "grow" }, role), manual))),
       h("aside", { class: "card stack sticky" },
         h("h2", {}, "How it works"),
         h("ol", { class: "stack tight small", style: { paddingLeft: "18px", margin: 0 } },
-          h("li", {}, "Reads the job post (hiring team, alumni) and runs 1-2 people searches."),
+          h("li", {}, h("b", {}, "One person: "), "paste their profile link. Drafts use their real background and what you share, nothing invented about either of you."),
+          h("li", {}, h("b", {}, "A job: "), "reads the job post (hiring team, alumni) and runs 1-2 people searches."),
           h("li", {}, "Ranks who to contact: hiring team, then alumni, then team leads and engineers, then recruiters."),
           h("li", {}, "Drafts a short connection note and a follow-up for each, using only true facts from your knowledge base."),
           h("li", {}, "You copy, adjust and send. The agent never clicks Connect or Message.")),
         h("div", { class: "callout" }, h("p", { class: "small" }, h("b", {}, "Tip: "), "send 3-5 thoughtful requests per job, not 20. Follow up once after a week.")),
         history.length ? h("div", { class: "stack tight" }, h("h3", {}, "Previous outreach"), h("div", { class: "list" }, history.slice(0, 8).map((x) =>
           h("button", { class: "past-scan", onclick: () => { store.set("outreach.show", x.id); route(); } },
-            h("span", { class: "grow" }, h("b", {}, x.company), h("span", { class: "tiny muted", style: { display: "block" } }, x.role)),
+            h("span", { class: "grow" }, h("b", {}, x.mode === "person" ? (x.people || []).join(", ") || "No one" : x.company),
+              h("span", { class: "tiny muted", style: { display: "block" } }, x.mode === "person" ? `Message a person · ${x.role}` : x.role)),
             h("span", { class: "chip ok" }, `${x.sent}/${x.contacts} sent`))))) : null)));
   }
 
@@ -2240,7 +2286,7 @@ async function viewOutreach(alive) {
   function contactCard(rec, c, i) {
     const d = c.draft || { connection_note: "", message: "" };
     const [kindLabel, tone] = KIND[c.kind] || KIND.other;
-    let tab = "note";
+    let tab = d.connection_note ? "note" : "message";
     const body = h("div", {});
     const counter = (text, limit) => h("span", { class: `tiny mono ${text.length > limit ? "over" : "muted"}` }, `${text.length}/${limit}`);
     const drawBody = () => {
@@ -2248,7 +2294,8 @@ async function viewOutreach(alive) {
       body.replaceChildren(h("div", { class: "draft-box" }, h("p", { class: "pre-wrap" }, text || "(no draft)"),
         h("div", { class: "row between" }, counter(text || "", tab === "note" ? 200 : 700), copyBtn(text || "", tab === "note" ? "Copy note" : "Copy message"))));
     };
-    const tabs = h("div", { class: "seg" }, [["note", "Connection note"], ["message", "Follow-up message"]].map(([k, l]) =>
+    const connected = !!(c.degree && c.degree.startsWith("1") && !d.connection_note);
+    const tabs = h("div", { class: "seg" }, (connected ? [["message", "Message (already connected)"]] : [["note", "Connection note"], ["message", "Follow-up message"]]).map(([k, l]) =>
       h("button", { type: "button", "aria-pressed": String(tab === k), onclick: (e) => { tab = k; tabs.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", "false")); e.currentTarget.setAttribute("aria-pressed", "true"); drawBody(); } }, l)));
     drawBody();
     const status = h("select", { class: `status-select ost-${c.status}`, "aria-label": `Status for ${c.name}`, onchange: async (e) => {
@@ -2273,10 +2320,13 @@ async function viewOutreach(alive) {
             h("span", { class: `badge ${tone}` }, kindLabel), c.alumni ? h("span", { class: "badge ok" }, "Alumni") : null,
             c.degree ? h("span", { class: "badge" }, c.degree) : null),
           h("span", { class: "small muted" }, c.headline || ""),
-          h("span", { class: "tiny" }, icon("info"), " ", c.why, d.angle ? ` · angle: ${d.angle}` : "", d.ask ? ` · ask: ${d.ask}` : "")),
+          h("span", { class: "tiny" }, icon("info"), " ", c.common ? "" : c.why, [d.angle ? `angle: ${d.angle}` : "", d.ask ? `ask: ${d.ask}` : ""].filter(Boolean).join(" · ").replace(/^(.)/, c.common ? "$1" : " · $1"))),
         h("div", { class: "stack tight", style: { alignItems: "flex-end" } }, status,
           c.profile_url ? h("a", { class: "btn sm ghost", href: c.profile_url, target: "_blank", rel: "noopener" }, icon("link"), "Open profile") : null)),
+      c.common ? h("div", { class: "chips" }, c.common.length ? c.common.map((x) => h("span", { class: `chip ${x.type === "school" || x.type === "company" ? "ok" : ""}` }, x.text))
+        : h("span", { class: "chip" }, "No direct overlap: the draft leans on their work and your purpose")) : null,
       tabs, body,
+      (d.profile_facts || []).length ? h("div", { class: "tiny muted" }, h("b", {}, "From their profile: "), d.profile_facts.map((q) => `“${q}”`).join(" · ")) : null,
       (c.problems || []).length ? h("div", { class: "chips" }, c.problems.map((p) => h("span", { class: "chip outline-bad" }, icon("alert"), p))) : null,
       h("div", { class: "row" }, h("div", { class: "grow" }, instr), rw));
     return card;
@@ -2286,15 +2336,16 @@ async function viewOutreach(alive) {
     panel.replaceChildren(skeletonPage());
     let rec;
     try { rec = await api(`/api/outreach/${id}`); } catch (e) { store.del("outreach.show"); toast(e.message, "warn"); return drawPick(); }
-    const back = h("button", { class: "btn", onclick: () => { store.del("outreach.show"); drawPick(); } }, icon("back"), h("span", { class: "btn-label" }, "Other jobs"));
+    const back = h("button", { class: "btn", onclick: () => { store.del("outreach.show"); drawPick(); } }, icon("back"), h("span", { class: "btn-label" }, rec.mode === "person" ? "Back" : "Other jobs"));
     panel.replaceChildren(h("div", { class: "stack", style: { gap: "16px" } },
       h("div", { class: "card pad-lg hero" }, h("div", { class: "row between", style: { gap: "16px" } },
         h("div", { class: "stack tight" }, h("div", { class: "eyebrow" }, `Outreach · ${fmtScanDate(rec.id)}`),
-          h("h2", { style: { fontSize: "1.4rem" } }, `${rec.job.role} at ${rec.job.company}`),
+          h("h2", { style: { fontSize: "1.4rem" } }, rec.mode === "person" ? `Messages for ${rec.contacts.map((c) => c.name.split(" ")[0]).join(", ") || "no one"}` : `${rec.job.role} at ${rec.job.company}`),
+          rec.mode === "person" ? h("p", { class: "small" }, rec.job.url || rec.job.description ? `For ${rec.job.role} at ${rec.job.company}` : rec.job.role) : null,
           h("p", { class: "small muted" }, `${rec.contacts.length} people · notes under 200 characters fit LinkedIn's free limit · nothing is sent for you`)),
         h("div", { class: "row" }, rec.job.url ? h("a", { class: "btn ghost", href: rec.job.url, target: "_blank", rel: "noopener" }, icon("link"), "Job post") : null, back))),
       rec.contacts.length ? rec.contacts.map((c, i) => contactCard(rec, c, i))
-        : h("div", { class: "card" }, empty("user", "No one found", "LinkedIn showed nobody at this company for these searches. Try the company's page or a different role keyword."))));
+        : h("div", { class: "card" }, rec.mode === "person" ? empty("user", "Couldn't read these profiles", "Check the links and that the agent's Chrome is signed in.") : empty("user", "No one found", "LinkedIn showed nobody at this company for these searches. Try the company's page or a different role keyword."))));
   }
 
   route();

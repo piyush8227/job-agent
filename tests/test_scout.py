@@ -86,6 +86,32 @@ def test_search_url():
     u = search_url("ML Engineer", "Bengaluru", 1)
     assert u.startswith("https://www.linkedin.com/jobs/search/?") and "f_TPR=r86400" in u and "Bengaluru" in u
     assert browser.is_allowed(u)
+    assert "f_TPR=r604800" in search_url("x", "", 7) and "f_TPR=r2592000" in search_url("x", "", 30)
+    assert "f_TPR=r86400" in search_url("x") and "sortBy=DD" in search_url("x")  # default: past 24 h, newest first
+
+
+def test_keep_filters_restores_what_a_redirect_dropped():
+    want = search_url("ML Engineer", "Pune", 1)
+    lost = browser.keep_filters(want, "https://www.linkedin.com/jobs/search-results/?keywords=ML%20Engineer&origin=X")
+    assert lost.startswith("https://www.linkedin.com/jobs/search-results/?")
+    assert "f_TPR=r86400" in lost and "sortBy=DD" in lost and "location=Pune" in lost and "origin=X" in lost
+    assert browser.keep_filters(want, want) is None  # nothing lost: no second page load
+    assert browser.keep_filters(want, "https://www.linkedin.com/feed/") is None
+
+
+@pytest.mark.parametrize("text,days", [
+    ("Posted 3 hours ago", 3 / 24), ("45 minutes ago", 45 / 1440), ("Reposted 1 day ago", 1), ("2 days ago", 2),
+    ("Posted 1 week ago", 7), ("3 weeks ago", 21), ("1 month ago", 30), ("30+ days ago", 30), ("Just now", 0),
+    ("5h", 5 / 24), ("2d ago", 2), (None, None), ("Actively reviewing applicants", None)])
+def test_posted_days(text, days):
+    got = browser.posted_days(text)
+    assert (got is None) if days is None else got == pytest.approx(days)
+
+
+def test_is_recent():
+    assert browser.is_recent("Posted 5 hours ago", 1) and browser.is_recent("1 day ago", 1)
+    assert not browser.is_recent("2 days ago", 1) and not browser.is_recent("1 month ago", 7)
+    assert browser.is_recent("2 weeks ago", 30) and browser.is_recent(None, 1)  # unknown age: keep
 
 
 # ---------- scoring ----------
@@ -271,3 +297,29 @@ def test_scout_ends_cleanly_if_chrome_closes(data_dir):
         assert s["status"] == "done" and "not open" in s["result"]["stop_reason"]
     finally:
         del agent.search_jobs
+
+
+def test_scout_drops_jobs_older_than_the_window(data_dir):
+    """LinkedIn sometimes ignores the date filter: cards older than the chosen window are dropped."""
+    agent = connect()
+    real = type(agent).search_jobs
+    ages = ["Posted 2 hours ago", "3 weeks ago", None, "1 month ago", "1 day ago"]
+
+    def mixed(self, url, want=15, max_pages=3):
+        assert "f_TPR=r86400" in url
+        return [{**c, "posted": ages[i % len(ages)]} for i, c in enumerate(real(self, url, want, max_pages))]
+    agent.search_jobs = mixed.__get__(agent)
+    try:
+        s = wait(client.post("/api/scout/start", json={"keywords": ["ML"], "max_jobs": 10, "include_seen": True}).json()["id"])
+        assert s["status"] == "done", s.get("error")
+        done = [e for e in s["events"] if e.get("stage") == "search_done"]
+        n = len(fakes.FAKE_JOBS)
+        old = sum(1 for i in range(n) if ages[i % len(ages)] in ("3 weeks ago", "1 month ago"))
+        assert old and done[0]["too_old"] == old and "older than 24 hours" in done[0]["message"]
+        assert sum(e.get("stage") == "open_job" for e in s["events"]) == n - old
+    finally:
+        del agent.search_jobs
+
+
+def test_scout_defaults_to_past_24_hours():
+    assert client.get("/api/scout/defaults").json()["days"] == 1

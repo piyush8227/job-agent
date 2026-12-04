@@ -26,7 +26,7 @@ Tailoring a resume for every job is slow, and AI tools that do it tend to *inven
 | **Tailor** | Paste a job description; get a fact-checked, ATS-friendly `.docx` + `.pdf` that keeps your resume's formatting and page count. |
 | **Resume editor** | Edit any saved resume section by section: reorder, add or delete lines, with live keyword-match and honesty checks, version history and undo. |
 | **Profile audit** | Reads your LinkedIn profile, compares it with your knowledge base and with what employers ask for, and suggests fixes (headline options, About rewrite, missing skills, inconsistencies). |
-| **Outreach** | Finds the right people for a job (hiring team, team leads, alumni, recruiters) and drafts a short connection note and a follow-up for each. Drafts are checked for length, clichés and invented claims. |
+| **Outreach** | Finds the right people for a job (hiring team, team leads, alumni, recruiters), or reads the profiles you paste, and drafts a short connection note and a follow-up for each, built on real common ground. Drafts are checked for length, clichés and invented claims about you or them. |
 | **Interview** | Grows the knowledge base: answer questions in plain language; Gemini turns your answer into structured facts that you review before they're saved. |
 
 <table>
@@ -140,7 +140,7 @@ Configuration (`.env`): `GOOGLE_API_KEY`, `GEMINI_MODEL` (heavy steps), `GEMINI_
 uv run pytest -q
 ```
 
-About 160 tests run against a throwaway copy of the sample data, with a fake Gemini and a fake browser, so they're fast, free and never touch your files. They cover:
+About 190 tests run against a throwaway copy of the sample data, with a fake Gemini and a fake browser, so they're fast, free and never touch your files. They cover:
 
 - the fact checker and the resume editor's formatting guarantees
 - every API endpoint, and every agent graph including interrupts and cancellation
@@ -162,6 +162,7 @@ src/jobagent/
   scout.py          Job Scout graph: search → read each job → score → rank
   audit.py          LinkedIn profile audit graph
   outreach.py       contact finding + message drafting graph
+  person.py         "message a person": profile link -> common ground -> checked drafts
   pipeline.py       Autopilot orchestrator graph with human checkpoints
   jobs.py           background job runner with incremental event logs
   server.py         FastAPI app (REST API + static web UI)

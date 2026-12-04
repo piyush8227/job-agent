@@ -25,7 +25,8 @@ SHOTS.mkdir(parents=True, exist_ok=True)
 
 @pytest.fixture(scope="module")
 def server():
-    env = {**os.environ, "FAKE_DELAY": "0.6"}
+    from testdata import make_data_dir
+    env = {**os.environ, "FAKE_DELAY": "0.6", "E2E_DATA": str(make_data_dir())}  # inside the test run's temp: cleaned up
     env.pop("JOBAGENT_DATA", None)
     proc = subprocess.Popen([sys.executable, str(Path(__file__).parent / "serve_fake.py"), str(PORT)], env=env)
     for _ in range(100):
@@ -557,3 +558,26 @@ def test_resume_editor_screen(server, browser):
         shot(page, name)
         assert not page.errors, page.errors
         page.context.close()
+
+
+def test_message_a_person_screen(server, browser):
+    page = new_page(browser)
+    for path in ("launch", "check", "check"):
+        page.request.post(f"{server}/api/linkedin/{path}")
+    page.goto(server + "/#/outreach")
+    page.wait_for_selector("text=Message a person")
+    page.evaluate("() => localStorage.removeItem('jobagent.outreach.show')")
+    page.fill("textarea[aria-label='LinkedIn profile links']",
+              "https://www.linkedin.com/in/priya-shah-demo/\nhttps://www.linkedin.com/in/dev-kumar-demo/")
+    assert "about 6 LinkedIn pages" in page.inner_text("body")
+    page.click("button:has-text('Referral')")
+    page.click("button:has-text('Read profiles & draft')")
+    page.wait_for_selector(".contact-card", timeout=40000)
+    assert page.locator(".contact-card").count() == 2
+    assert "Messages for Priya, Dev" in page.inner_text("body")
+    priya, dev = page.locator(".contact-card").nth(0), page.locator(".contact-card").nth(1)
+    assert "Both studied at Riverside College of Engineering" in priya.inner_text()
+    assert "From their profile" in priya.inner_text() and "/200" in priya.inner_text()
+    assert "/700" in dev.inner_text() and "already connected" in dev.inner_text()  # 1st-degree: message only
+    page.wait_for_timeout(700)
+    shot(page, "73_message_a_person")

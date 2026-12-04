@@ -80,6 +80,7 @@ class Drafts(BaseModel):
 DRAFT_PROMPT = """You write LinkedIn outreach for a job seeker. It must sound like a thoughtful real person, not a template.
 Rules:
 - Only facts from the candidate's facts below. Never invent achievements, numbers, tools, or a relationship.
+- Each fact line stands alone: never merge details (numbers, features, tools) from different lines into one claim.
 - Connection note: under {note_limit} characters. Greet by first name, one specific reason you're reaching out
   (shared school, same field, their team's work, the role), no ask for a referral yet, no links.
 - Message (sent after they accept): under {msg_limit} characters, 3-5 short sentences: why them, one concrete proof
@@ -191,7 +192,8 @@ def list_all() -> list[dict]:
         for d in sorted((p for p in outreach_dir().iterdir() if p.is_dir()), reverse=True):
             r = load(d.name)
             if r:
-                out.append({"id": r["id"], "company": r["job"]["company"], "role": r["job"]["role"],
+                out.append({"id": r["id"], "company": r["job"]["company"], "role": r["job"]["role"], "mode": r.get("mode", "job"),
+                            "people": [c["name"] for c in r["contacts"]],
                             "contacts": len(r["contacts"]), "sent": sum(c["status"] != "to_send" for c in r["contacts"])})
     return out
 
@@ -210,7 +212,8 @@ def candidate_facts(kb: KnowledgeBase, job: dict) -> str:
         if not a.ok_for_resume or not parent.ok_for_resume:
             continue
         rel = sum(1 for s in a.skills if s.lower() in want) + (2 if a.metrics else 0)
-        achs.append((rel, f"- {a.text}" + (f" [{a.metrics}]" if a.metrics else "")))
+        src = f"at {parent.company}" if hasattr(parent, "company") else             f"project '{parent.name.split(' - ')[0]}'" + (f", {parent.status}" if parent.status else "")
+        achs.append((rel, f"- ({src}) {a.text}" + (f" [{a.metrics}]" if a.metrics else "")))
     lines += [t for _, t in sorted(achs, key=lambda x: -x[0])[:8]]
     lines += [f"Education: {e.degree}, {e.institution}" for e in kb.education]
     return "\n".join(lines)
@@ -380,6 +383,9 @@ def rewrite_one(oid: str, idx: int, instruction: str) -> dict:
     rec = load(oid)
     if rec is None or not 0 <= idx < len(rec["contacts"]):
         raise KeyError("not found")
+    if rec.get("mode") == "person":
+        from .person import rewrite
+        return rewrite(rec, idx, instruction)
     kb = KnowledgeBase.load(settings.KB_DIR)
     drafts = _draft(kb, rec["job"], rec["contacts"], only=idx, instruction=instruction)
     d = next((x for x in drafts if x.get("contact_index") == idx), drafts[0] if drafts else None)

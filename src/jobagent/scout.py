@@ -282,6 +282,9 @@ def _snapshot(state: ScoutState, status: str) -> dict:
             "stop_reason": state.get("stop_reason")}
 
 
+WINDOW = {1: "24 hours", 7: "a week", 30: "a month"}
+
+
 def search(state: ScoutState, config: RunnableConfig) -> Command:
     agent = browser.get_agent()
     seen = set() if state.get("include_seen") else set(load_seen()) | tracked_job_ids()
@@ -300,17 +303,21 @@ def search(state: ScoutState, config: RunnableConfig) -> Command:
             emit("error", str(exc), level="warn")
             return Command(goto="rank", update={"cards": [], "idx": 0, "jobs": [], "failed": [], "skipped_seen": skipped,
                                                 "stop_reason": str(exc)})
-        fresh = 0
+        fresh = old = 0
         for c in found:
             if c["id"] in cards:
+                continue
+            if not browser.is_recent(c.get("posted"), state["days"]):
+                old += 1  # LinkedIn ignored the date filter for this card
                 continue
             if c["id"] in seen or c.get("applied"):
                 skipped += 1
                 continue
             cards[c["id"]] = {**c, "query": q}
             fresh += 1
-        emit("search_done", f"Found {len(found)} jobs, {fresh} new" + (f" ({skipped} already seen)" if skipped else ""),
-             found=len(found))
+        emit("search_done", f"Found {len(found)} jobs, {fresh} new" + (f" ({skipped} already seen)" if skipped else "")
+             + (f", {old} dropped as older than {WINDOW.get(state['days'], 'the date range')}" if old else ""),
+             found=len(found), too_old=old)
     picked = list(cards.values())[:want]
     if not picked:
         emit("empty", "No new jobs found for these searches. Try other keywords or a longer date range.", level="warn")

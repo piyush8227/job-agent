@@ -217,13 +217,50 @@ def job_description(text: str) -> str:
     return text[start + len("About the job"):end].strip()
 
 
-def search_url(keywords: str, location: str = "", days: int = 7) -> str:
+TPR = {1: "r86400", 7: "r604800", 30: "r2592000"}  # LinkedIn "Date posted": past 24 h / week / month
+
+
+def search_url(keywords: str, location: str = "", days: int = 1) -> str:
     from urllib.parse import urlencode
-    tpr = {1: "r86400", 7: "r604800", 30: "r2592000"}.get(days, "r604800")
-    params = {"keywords": keywords, "f_TPR": tpr, "sortBy": "DD"}
+    params = {"keywords": keywords, "f_TPR": TPR.get(days, TPR[1]), "sortBy": "DD"}
     if location:
         params["location"] = location
     return "https://www.linkedin.com/jobs/search/?" + urlencode(params)
+
+
+def keep_filters(wanted: str, landed: str) -> str | None:
+    """LinkedIn redirects old search URLs (e.g. /jobs/search/ -> /jobs/search-results/) and can drop the
+    date filter and sort on the way. Return the landed URL with our filters put back, or None if nothing was lost."""
+    from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+    want_q = dict(parse_qsl(urlsplit(wanted).query))
+    parts = urlsplit(landed)
+    got_q = dict(parse_qsl(parts.query))
+    missing = {k: v for k, v in want_q.items() if k in ("f_TPR", "sortBy", "keywords", "location") and got_q.get(k) != v}
+    if not missing or "/jobs/" not in parts.path:
+        return None
+    return urlunsplit(parts._replace(query=urlencode({**got_q, **missing})))
+
+
+AGE_RE = re.compile(r"(\d+)\+?\s*(minute|min|hour|hr|h|day|d|week|wk|w|month|mo|year|yr|y)s?\b", re.I)
+AGE_UNIT = {"minute": 1 / 1440, "min": 1 / 1440, "hour": 1 / 24, "hr": 1 / 24, "h": 1 / 24, "day": 1, "d": 1,
+            "week": 7, "wk": 7, "w": 7, "month": 30, "mo": 30, "year": 365, "yr": 365, "y": 365}
+
+
+def posted_days(text: str | None) -> float | None:
+    """'Posted 3 hours ago' -> 0.125, 'Reposted 2 weeks ago' -> 14. None when the card shows no age."""
+    if not text:
+        return None
+    low = text.lower()
+    if "just now" in low or "moment" in low or "today" in low:
+        return 0.0
+    m = AGE_RE.search(low)
+    return int(m.group(1)) * AGE_UNIT[m.group(2)] if m else None
+
+
+def is_recent(posted: str | None, days: int) -> bool:
+    """True if the card is within the window. Cards with no readable age are kept (LinkedIn already filtered)."""
+    age = posted_days(posted)
+    return age is None or age <= days
 
 
 def cdp_version(port: int = CDP_PORT) -> dict | None:
@@ -434,7 +471,7 @@ class BrowserAgent:
         self._scroll(page)
         self._scroll_inner(page)
         self._expand_all(page, root_js="document")
-        data = page.evaluate("""() => {
+        data = page.evaluate(r"""() => {
             const root = document.querySelector('main') || document.body;
             const heads = [...root.querySelectorAll('h1,h2,h3')].map(h => h.innerText.trim()).filter(Boolean);
             const seen = new Set();
@@ -467,6 +504,12 @@ class BrowserAgent:
         self._goto(page, url)
         if classify_url(page.url) == "login":
             raise NotSignedIn("LinkedIn showed its sign-in page. Sign in again in the agent's Chrome window.")
+        fixed = keep_filters(url, page.url)
+        if fixed and is_allowed(fixed):  # the redirect dropped the date filter: load it again with the filter
+            self._goto(page, fixed)
+            if classify_url(page.url) == "login":
+                raise NotSignedIn("LinkedIn showed its sign-in page. Sign in again in the agent's Chrome window.")
+        self.last_search_url = page.url
         cards: dict[str, dict] = {}
         for page_no in range(max_pages):
             try:

@@ -111,12 +111,14 @@ def install() -> None:
     import jobagent.audit
     import jobagent.intake
     import jobagent.outreach
+    import jobagent.person
     import jobagent.match
     import jobagent.scout
     import jobagent.tailor
 
     fake = lambda *a, **k: FakeLLM()  # noqa: E731
-    for mod in (jobagent.intake, jobagent.match, jobagent.tailor, jobagent.scout, jobagent.audit, jobagent.outreach):
+    for mod in (jobagent.intake, jobagent.match, jobagent.tailor, jobagent.scout, jobagent.audit, jobagent.outreach,
+                jobagent.person):
         mod.get_llm = fake
 
 
@@ -386,3 +388,78 @@ def drafts(messages):
 
 RESPONDERS["PeopleList"] = peoplelist
 RESPONDERS["Drafts"] = drafts
+
+
+# ---------- fake "message a person" ----------
+
+_outreach_read = _fake_read_outreach
+
+
+def _fake_read_person(self, url, shot_path=None):
+    import re as _re
+    r = _outreach_read(self, url, shot_path)
+    m = _re.search(r"linkedin\.com/in/([^/]+)/(details/(\w+)/)?", url)
+    if m and m.group(1) != "me" and m.group(1) != "alex-rivera-demo":
+        page = m.group(3) or "profile"
+        return {**r, "final_url": url, "text": f"FAKEPERSON {m.group(1)} PAGE {page}\n" + PERSON_PAGES.get(m.group(1), ""),
+                "links": []}
+    return r
+
+
+FakeBrowserAgent.read = _fake_read_person
+
+PERSON_PAGES = {
+    "priya-shah-demo": "Priya Shah 2nd Senior ML Engineer at VisionCo. Riverside College of Engineering 2017-2021. "
+                       "Computer vision, YOLO, Python. Bengaluru.",
+    "dev-kumar-demo": "Dev Kumar 1st Data Engineer at Brightpath Analytics. Spark, SQL.",
+}
+
+
+def personprofile(messages):
+    from jobagent.audit import LIEducation, LIExperience
+    from jobagent.person import PersonProfile
+    text = _text(messages)
+    if "priya-shah-demo" in text:
+        return PersonProfile(name="Priya Shah", headline="Senior ML Engineer at VisionCo | Computer Vision", location="Bengaluru, Karnataka",
+                             degree="2nd", mutual="Ravi Iyer is a mutual connection",
+                             experiences=[LIExperience(title="Senior ML Engineer", company="VisionCo", start="2023-01", end="present",
+                                                       description="Leads the edge vision team; YOLO models on mobile."),
+                                          LIExperience(title="ML Engineer", company="Northstar AI Pvt Ltd", start="2021-07", end="2022-12")],
+                             education=[LIEducation(school="Riverside College of Engineering", degree="B.Tech, Computer Science",
+                                                    dates="2017 - 2021")],
+                             skills=["Python", "YOLO", "Computer Vision", "Kubernetes"])
+    return PersonProfile(name="Dev Kumar", headline="Data Engineer at Brightpath Analytics", degree="1st",
+                         experiences=[LIExperience(title="Data Engineer", company="Brightpath Analytics", start="2022-01", end="present")],
+                         skills=["Spark", "SQL"])
+
+
+class PersonCalls:
+    n = 0
+
+
+def persondraft(messages):
+    from jobagent.person import PersonDraft
+    PersonCalls.n += 1
+    text = _text(messages)
+    fixing = "broke these rules" in text
+    first = "Priya" if '"name": "Priya Shah"' in text else "Dev"
+    if first == "Priya":
+        note = "Hi Priya, we both studied at Riverside College of Engineering and I work on on-device vision too. Would love to connect."
+        msg = ("Hi Priya, I saw you lead the edge vision team at VisionCo. I built a currency detection pipeline with 93% "
+               "accuracy across four countries. Would you be open to a 10-minute chat about the team? No worries if not.")
+        facts = ["Senior ML Engineer at VisionCo", "Riverside College of Engineering"]
+        if not fixing:
+            msg = "Hi Priya, as we discussed, " + msg[len("Hi Priya, "):]  # invented relationship -> must be fixed
+            facts.append("Won the Kaggle grand prize")  # not on her profile -> must be fixed
+    else:
+        note = "Hi Dev, would love to connect."  # 1st-degree: dropped, there is no connection note to send
+        msg = ("Hi Dev, fellow alum here! " if not fixing else "Hi Dev, ") +             "I presented insights with Power BI. Could I ask how you moved into data engineering? No worries if not."
+        facts = ["Data Engineer at Brightpath Analytics"]
+    if "more casual" in text:
+        msg = msg.replace("Would you be open", "Up for") + " (casual)"
+    return PersonDraft(angle="same school" if first == "Priya" else "same company", ask="chat", connection_note=note,
+                       message=msg, profile_facts=facts)
+
+
+RESPONDERS["PersonProfile"] = personprofile
+RESPONDERS["PersonDraft"] = persondraft

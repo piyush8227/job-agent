@@ -248,6 +248,24 @@ def _word(docx: Path, pdf: Path | None) -> int | None:
         return None
 
 
+SCRATCH_MAX_AGE = 24 * 3600  # drafts and previews older than a day are deleted
+
+
+def scratch_dir(prefix: str = "draft_") -> Path:
+    """A new folder under <temp>/jobagent for draft resumes and previews. Old ones are cleaned up on each call,
+    so nothing piles up in the temp folder."""
+    import time
+    root = Path(tempfile.gettempdir()) / "jobagent"
+    root.mkdir(exist_ok=True)
+    cutoff = time.time() - SCRATCH_MAX_AGE
+    for old in root.iterdir():
+        try:
+            if old.stat().st_mtime < cutoff:
+                shutil.rmtree(old, ignore_errors=True) if old.is_dir() else old.unlink()
+        except OSError:
+            pass
+    return Path(tempfile.mkdtemp(prefix=prefix, dir=root))
+
+
 def scratch_copy(path: Path) -> Path:
-    d = Path(tempfile.mkdtemp(prefix="jobagent_"))
-    return Path(shutil.copy(path, d / path.name))
+    return Path(shutil.copy(path, scratch_dir() / path.name))

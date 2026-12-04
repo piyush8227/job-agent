@@ -19,7 +19,6 @@ import json
 import os
 import re
 import shutil
-import tempfile
 import threading
 import time
 from pathlib import Path
@@ -30,7 +29,7 @@ from docx.text.paragraph import Paragraph
 from . import config
 from .kb import KnowledgeBase
 from .match import JDInfo, analyze
-from .resume_doc import Para, _set_runs_text, _set_skill_value, classify, word_pages_and_pdf
+from .resume_doc import Para, _set_runs_text, _set_skill_value, classify, scratch_dir, word_pages_and_pdf
 
 TEXT_KINDS = {"name", "headline", "section_header", "bullet", "other"}
 HEADER_KINDS = {"job_header", "project_header", "education"}
@@ -410,7 +409,7 @@ def _pdf_for(path: Path) -> Path | None:
 
 def preview(key: str, struct: dict) -> dict:
     path = resolve(key)
-    d = Path(tempfile.mkdtemp(prefix="jobagent_edit_"))
+    d = scratch_dir("preview_")
     out = d / path.name
     build(path, struct, out)
     pdf = d / (path.stem + ".pdf")
